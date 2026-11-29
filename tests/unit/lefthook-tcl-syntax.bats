@@ -24,7 +24,7 @@ setup() {
 @test "CI guardrails workflow is pinned to a full commit SHA" {
     run sh -c '
         test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*.*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@" "$1")" -eq 1 &&
-        test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*(pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}|\"pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}\"|'"'"'pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}'"'"')[[:space:]]*(#.*)?$" "$1")" -eq 1
+        test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}[[:space:]]*(#.*)?$" "$1")" -eq 1
     ' sh "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
 }
