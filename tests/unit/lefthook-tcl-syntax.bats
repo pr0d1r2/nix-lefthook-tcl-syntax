@@ -31,7 +31,7 @@ setup() {
 
 @test "CI guardrails workflow rejects mismatched quotes" {
     run sh -c '
-        sed "s/^    uses: /    uses: \"/; s/\$/x/" "$1" > "$BATS_TEST_TMPDIR/ci.yml" &&
+        sed "s/^[[:space:]]*uses: /&\"/; s/\$/x/" "$1" > "$BATS_TEST_TMPDIR/ci.yml" &&
         test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*(pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[^[:space:]\"#]+|\"pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[^\"]+\")[[:space:]]*(#.*)?$" "$BATS_TEST_TMPDIR/ci.yml")" -eq 0
     ' sh "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
