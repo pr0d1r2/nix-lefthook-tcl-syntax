@@ -23,7 +23,7 @@ setup() {
 
 @test "CI guardrails workflow is pinned to a full commit SHA" {
     run awk '
-        /^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@/ {
+        /^[[:space:]]*uses:[[:space:]]*"?pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@/ {
             if ($0 ~ /^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@[0-9a-f]{40}([[:space:]]+#.*)?[[:space:]]*$/) matches++
             references++
         }
