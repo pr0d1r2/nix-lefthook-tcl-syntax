@@ -24,7 +24,15 @@ setup() {
 @test "CI guardrails workflow is pinned to a full commit SHA" {
     run sh -c '
         test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*.*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@" "$1")" -eq 1 &&
-        test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*(pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}|\"pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}\"|\\x27pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}\\x27)[[:space:]]*(#.*)?$" "$1")" -eq 1
+        test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}[[:space:]]*(#.*)?$" "$1")" -eq 1
+    ' sh "$REPO_ROOT/.github/workflows/ci.yml"
+    assert_success
+}
+
+@test "CI guardrails workflow rejects a quoted commit reference" {
+    run sh -c '
+        sed "s/^\\([[:space:]]*uses:[[:space:]]*\\)\\(.*\\)$/\\1\"\\2\"/" "$1" > "$BATS_TEST_TMPDIR/ci.yml" &&
+        test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}[[:space:]]*(#.*)?$" "$BATS_TEST_TMPDIR/ci.yml")" -eq 0
     ' sh "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
 }
