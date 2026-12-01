@@ -18,21 +18,9 @@ setup() {
     assert_output 2
 }
 @test "guardrails uses a full commit SHA" {
-    run sh -c '
-        reference=$(sed -n "s/^[[:space:]]*uses:[[:space:]]*//p" "$1") || exit 1
-        test "$(printf "%s\\n" "$reference" | wc -l)" -eq 1 || exit 1
-        reference=${reference%%[[:space:]]#*}
-        case "$reference" in
-            pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@*) ;;
-            *) exit 1 ;;
-        esac
-        sha=${reference#pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@}
-        test "${#sha}" -eq 40 || exit 1
-        case "$sha" in
-            *[!0-9a-f]*|"") exit 1 ;;
-        esac
-    ' sh "$REPO_ROOT/.github/workflows/ci.yml"
+    run grep -Ec '^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\.github/workflows/guardrails\.yml@[0-9a-f]{40}[[:space:]]*(#.*)?$' "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
+    assert_output 1
 }
 @test "guardrails rejects quoted commit references" {
     run sh -c '
