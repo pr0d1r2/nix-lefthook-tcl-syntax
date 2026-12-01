@@ -23,7 +23,7 @@ setup() {
         test "$(printf '%s\n' "$line" | wc -l)" -eq 1 || exit 1
         reference=${line##*@}
         reference=${reference%%[[:space:]]*}
-        test "${#reference}" -eq 40 || exit 1
+        test "$(printf '%s' "$reference" | wc -c)" -eq 40 || exit 1
         case "$reference" in
             *[!0-9a-f]*|'') exit 1 ;;
         esac
