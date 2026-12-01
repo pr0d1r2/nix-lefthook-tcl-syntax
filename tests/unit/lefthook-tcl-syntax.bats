@@ -19,14 +19,7 @@ setup() {
 }
 @test "guardrails workflow uses a full commit SHA" {
     run sh -c '
-        line=$(grep -E "^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@" "$1") || exit 1
-        test "$(printf '%s\n' "$line" | wc -l)" -eq 1 || exit 1
-        reference=${line##*@}
-        reference=${reference%%[[:space:]]*}
-        test "$(printf '%s' "$reference" | wc -c)" -eq 40 || exit 1
-        case "$reference" in
-            *[!0-9a-f]*|'') exit 1 ;;
-        esac
+        test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}([[:space:]]+(#.*)?)?$" "$1")" -eq 1
     ' sh "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
 }
