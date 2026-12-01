@@ -18,17 +18,9 @@ setup() {
     assert_output 2
 }
 @test "guardrails workflow uses a full commit SHA" {
-    run awk '
-        /^[[:space:]]*uses:[[:space:]]*"?pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@/ {
-            references++
-            value = $0
-            sub(/^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@/, "", value)
-            sub(/[[:space:]]+#.*$/, "", value)
-            sub(/[[:space:]]*$/, "", value)
-            if (length(value) == 40 && value !~ /[^0-9a-f]/) matches++
-        }
-        END { exit !(references == 1 && matches == 1) }
-    ' "$REPO_ROOT/.github/workflows/ci.yml"
+    run sh -c '
+        test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}[[:space:]]*(#.*)?$" "$1")" -eq 1
+    ' sh "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
 }
 @test "guardrails workflow rejects quoted commit references" {
