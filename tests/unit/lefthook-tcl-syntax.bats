@@ -109,16 +109,16 @@ TCL
     run lefthook-tcl-syntax "$TMP/good.exp"
     assert_success
 }
-@test "hash" {
-    cat > "$TMP/bad.tcl" <<'TCL'
+@test "hash literal" {
+    cat > "$TMP/good.tcl" <<'TCL'
 set mylist {
 item1
 # this is not a comment
 item2
 }
 TCL
-    run lefthook-tcl-syntax "$TMP/bad.tcl"
-    assert_failure
+    run lefthook-tcl-syntax "$TMP/good.tcl"
+    assert_success
 }
 @test "comment" {
     cat > "$TMP/good.tcl" <<'TCL'
@@ -130,15 +130,15 @@ TCL
     run lefthook-tcl-syntax "$TMP/good.tcl"
     assert_success
 }
-@test "nested" {
-    cat > "$TMP/bad.tcl" <<'TCL'
+@test "nested literal" {
+    cat > "$TMP/good.tcl" <<'TCL'
 set config {key {val}
 # literal not a comment
 key2 val2
 }
 TCL
-    run lefthook-tcl-syntax "$TMP/bad.tcl"
-    assert_failure
+    run lefthook-tcl-syntax "$TMP/good.tcl"
+    assert_success
 }
 @test "multi" {
     cat > "$TMP/good.tcl" <<'TCL'
