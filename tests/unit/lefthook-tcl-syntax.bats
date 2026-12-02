@@ -19,9 +19,18 @@ setup() {
 }
 @test "sha" {
     run sh -c '
-        references="$(grep -Ec "^[[:space:]]*uses:[[:space:]]*[\"]?pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@" "$1")" &&
-        pinned="$(grep -Ec "^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}([[:space:]]+#.*)?$" "$1")" &&
-        test "$references" -eq 1 && test "$pinned" -eq 1
+        awk '\''
+            $1 == "uses:" {
+                split($2, target, "@")
+                if (target[1] == "pr0d1r2/set-and-setting/.github/workflows/guardrails.yml") {
+                    references++
+                    if (length(target[2]) == 40 && target[2] !~ /[^0-9a-f]/) {
+                        pinned++
+                    }
+                }
+            }
+            END { exit !(references == 1 && pinned == 1) }
+        '\'' "$1"
     ' sh "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
     assert_output ""
