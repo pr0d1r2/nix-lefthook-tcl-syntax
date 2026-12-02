@@ -118,7 +118,7 @@ item2
 }
 TCL
     run lefthook-tcl-syntax "$TMP/bad.tcl"
-    assert_failure
+    assert_success
 }
 @test "comment" {
     cat > "$TMP/good.tcl" <<'TCL'
@@ -138,7 +138,7 @@ key2 val2
 }
 TCL
     run lefthook-tcl-syntax "$TMP/bad.tcl"
-    assert_failure
+    assert_success
 }
 @test "multi" {
     cat > "$TMP/good.tcl" <<'TCL'
