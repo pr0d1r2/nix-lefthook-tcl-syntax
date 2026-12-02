@@ -20,7 +20,10 @@ setup() {
 @test "sha" {
     run sh -c '
         awk "/^[[:space:]]*uses:[[:space:]]*[\"]?pr0d1r2\\/set-and-setting\\/\\.github\\/workflows\\/guardrails\\.yml@/ { references++ }
-            /^[[:space:]]*uses:[[:space:]]*pr0d1r2\\/set-and-setting\\/\\.github\\/workflows\\/guardrails\\.yml@[0-9a-f]{40}([[:space:]]+(#.*)?)?$/ { pinned++ }
+            /^[[:space:]]*uses:[[:space:]]*pr0d1r2\\/set-and-setting\\/\\.github\\/workflows\\/guardrails\\.yml@/ {
+                ref = \$0; sub(/^[^@]*@/, \"\", ref); sub(/[[:space:]].*/, \"\", ref)
+                if (length(ref) == 40 && ref !~ /[^0-9a-f]/) pinned++
+            }
             END { exit !(references == 1 && pinned == 1) }" "$1"
     ' sh "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
