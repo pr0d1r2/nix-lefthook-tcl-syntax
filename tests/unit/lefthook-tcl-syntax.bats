@@ -23,13 +23,12 @@ setup() {
         $1 == "uses:" {
             quoted = $2 ~ /^".*"$/
             value = $2
-            if (NF > 2 && $3 !~ /^#/) next
             sub(/^"/, "", value)
             sub(/"$/, "", value)
             fields = split(value, target, "@")
             if (target[1] == "pr0d1r2/set-and-setting/.github/workflows/guardrails.yml") {
                 references++
-                if (!quoted && fields == 2 && length(target[2]) == 40 && target[2] !~ /[^0-9a-f]/) {
+                if (!quoted && fields == 2 && (NF == 2 || $3 ~ /^#/) && length(target[2]) == 40 && target[2] !~ /[^0-9a-f]/) {
                     pinned++
                 }
             }
