@@ -1,8 +1,8 @@
-#!/usr/bin/env bats
+#!/bin/bash
 
 setup_file() {
-    TCL_SYNTAX_OUT="$(nix build "$BATS_TEST_DIRNAME/../..#default" --no-link --print-out-paths)"
-    export TCL_SYNTAX_OUT
+    OUT="$(nix build "$BATS_TEST_DIRNAME/../..#default" --no-link --print-out-paths)"
+    export OUT
 }
 setup() {
     load "${BATS_LIB_PATH}/bats-support/load.bash"
@@ -10,7 +10,7 @@ setup() {
 
     REPO_ROOT="$BATS_TEST_DIRNAME/../.."
     TMP="$BATS_TEST_TMPDIR"
-    PATH="$TCL_SYNTAX_OUT/bin:$PATH"
+    PATH="$OUT/bin:$PATH"
 }
 @test "hook" {
     run grep -cF 'glob: "*.{tcl,exp}"' "$REPO_ROOT/lefthook-remote.yml"
@@ -23,6 +23,7 @@ setup() {
         $1 == "uses:" {
             quoted = $2 ~ /^".*"$/
             value = $2
+            if (NF > 2 && $3 !~ /^#/) next
             sub(/^"/, "", value)
             sub(/"$/, "", value)
             fields = split(value, target, "@")
@@ -39,21 +40,21 @@ setup() {
     assert_success
     assert_output ""
 }
-@test "extra quote" {
+@test "extra" {
     run sh -c '
 { cat "$1"; sed "s/^\([[:space:]]*uses:[[:space:]]*\)\(.*\)$/\1\"\2\"/" "$1"; } > "$BATS_TEST_TMPDIR/ci.yml" &&
         test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*\\\"?pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@" "$BATS_TEST_TMPDIR/ci.yml")" -ne 1
     ' sh "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
 }
-@test "quote commit" {
+@test "quoted" {
     run sh -c '
 sed "s/^\\([[:space:]]*uses:[[:space:]]*\\)\\(.*\\)$/\\1\"\\2\"/" "$1" > "$BATS_TEST_TMPDIR/ci.yml" &&
         test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}([[:space:]]+(#.*)?)?$" "$BATS_TEST_TMPDIR/ci.yml")" -eq 0
     ' sh "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
 }
-@test "mismatch" {
+@test "bad" {
     run sh -c '
 sed "s/^[[:space:]]*uses: /&\"/; s/\$/x/" "$1" > "$BATS_TEST_TMPDIR/ci.yml" &&
         test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*(pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[^[:space:]\"#]+|\"pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[^\"]+\")[[:space:]]*(#.*)?$" "$BATS_TEST_TMPDIR/ci.yml")" -eq 0
