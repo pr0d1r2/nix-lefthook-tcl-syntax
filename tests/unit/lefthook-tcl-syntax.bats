@@ -21,10 +21,14 @@ setup() {
     run sh -c '
         awk '\''
             $1 == "uses:" {
-                fields = split($2, target, "@")
+                quoted = $2 ~ /^".*"$/
+                value = $2
+                sub(/^"/, "", value)
+                sub(/"$/, "", value)
+                fields = split(value, target, "@")
                 if (target[1] == "pr0d1r2/set-and-setting/.github/workflows/guardrails.yml") {
                     references++
-                    if (fields == 2 && length(target[2]) == 40 && target[2] !~ /[^0-9a-f]/) {
+                    if (!quoted && fields == 2 && length(target[2]) == 40 && target[2] !~ /[^0-9a-f]/) {
                         pinned++
                     }
                 }
