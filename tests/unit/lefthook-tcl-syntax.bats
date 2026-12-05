@@ -25,7 +25,8 @@ setup() {
     run sh -c '
         sed -n "s/[[:space:]][[:space:]]*#.*\$//;s/^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@//p" "$1" > "$2" &&
         test "$(wc -l < "$2")" -eq 1 &&
-        read -r s < "$2" &&
+        IFS= read -r s < "$2" &&
+        s="${s%"${s##*[![:space:]]}"}" &&
         test "${#s}" -eq 40 &&
         test -z "$(printf %s "$s" | tr -d 0-9a-f)"
     ' sh "$REPO_ROOT/.github/workflows/ci.yml" "$BATS_TEST_TMPDIR/pin"
