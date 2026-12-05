@@ -21,9 +21,15 @@ setup() {
     run grep -Ec '^[[:space:]]*uses:[[:space:]]*"?pr0d1r2/set-and-setting/\.github/workflows/guardrails\.yml@' "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
     assert_output "1"
-    run grep -Ec '^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\.github/workflows/guardrails\.yml@[0-9a-f]{40}([[:space:]]+(#.*)?)?$' "$REPO_ROOT/.github/workflows/ci.yml"
+    # No {40} interval: check environments read ERE intervals differently (SPEC B8).
+    run sh -c '
+        sed -n "s/[[:space:]]*#.*\$//;s/^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@//p" "$1" > "$2" &&
+        test "$(wc -l < "$2")" -eq 1 &&
+        read -r s < "$2" &&
+        test "${#s}" -eq 40 &&
+        test -z "$(printf %s "$s" | tr -d 0-9a-f)"
+    ' sh "$REPO_ROOT/.github/workflows/ci.yml" "$BATS_TEST_TMPDIR/pin"
     assert_success
-    assert_output "1"
 }
 @test "extra" {
     run sh -c '
