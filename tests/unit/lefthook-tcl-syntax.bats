@@ -23,7 +23,7 @@ setup() {
     assert_output "1"
     # No {40} interval: check environments read ERE intervals differently (SPEC B8).
     run sh -c '
-        sed -n "s/[[:space:]]*#.*\$//;s/^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@//p" "$1" > "$2" &&
+        sed -n "s/[[:space:]][[:space:]]*#.*\$//;s/^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@//p" "$1" > "$2" &&
         test "$(wc -l < "$2")" -eq 1 &&
         read -r s < "$2" &&
         test "${#s}" -eq 40 &&
