@@ -9,7 +9,7 @@ setup() {
     load "${BATS_LIB_PATH}/bats-assert/load.bash"
 
     REPO_ROOT="$BATS_TEST_DIRNAME/../.."
-    TMP="$BATS_TEST_TMPDIR"
+    T="$BATS_TEST_TMPDIR"
     PATH="$OUT/bin:$PATH"
 }
 @test "hook" {
@@ -21,7 +21,7 @@ setup() {
     run grep -Ec '^[[:space:]]*uses:[[:space:]]*"?pr0d1r2/set-and-setting/\.github/workflows/guardrails\.yml@' "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
     assert_output "1"
-    # No {40} interval: check environments read ERE intervals differently (SPEC B8).
+    # No {40} interval: ERE intervals differ across check environments (SPEC B8).
     run sh -c '
         sed -n "s/[[:space:]][[:space:]]*#.*\$//;s/^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@//p" "$1" > "$2" &&
         test "$(wc -l < "$2")" -eq 1 &&
@@ -29,117 +29,117 @@ setup() {
         s="${s%"${s##*[![:space:]]}"}" &&
         test "${#s}" -eq 40 &&
         test -z "$(printf %s "$s" | tr -d 0-9a-f)"
-    ' sh "$REPO_ROOT/.github/workflows/ci.yml" "$BATS_TEST_TMPDIR/pin"
+    ' sh "$REPO_ROOT/.github/workflows/ci.yml" "$T/pin"
     assert_success
 }
 @test "extra" {
     run sh -c '
-{ cat "$1"; sed "s/^\([[:space:]]*uses:[[:space:]]*\)\(.*\)$/\1\"\2\"/" "$1"; } > "$BATS_TEST_TMPDIR/ci.yml" &&
-        test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*\\\"?pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@" "$BATS_TEST_TMPDIR/ci.yml")" -ne 1
-    ' sh "$REPO_ROOT/.github/workflows/ci.yml"
+{ cat "$1"; sed "s/^\([[:space:]]*uses:[[:space:]]*\)\(.*\)$/\1\"\2\"/" "$1"; } > "$2/ci.yml" &&
+        test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*\\\"?pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@" "$2/ci.yml")" -ne 1
+    ' sh "$REPO_ROOT/.github/workflows/ci.yml" "$T"
     assert_success
 }
 @test "quoted" {
     run sh -c '
-sed "s/^\\([[:space:]]*uses:[[:space:]]*\\)\\(.*\\)$/\\1\"\\2\"/" "$1" > "$BATS_TEST_TMPDIR/ci.yml" &&
-        test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}([[:space:]]+(#.*)?)?$" "$BATS_TEST_TMPDIR/ci.yml")" -eq 0
-    ' sh "$REPO_ROOT/.github/workflows/ci.yml"
+sed "s/^\\([[:space:]]*uses:[[:space:]]*\\)\\(.*\\)$/\\1\"\\2\"/" "$1" > "$2/ci.yml" &&
+        test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[0-9a-f]{40}([[:space:]]+(#.*)?)?$" "$2/ci.yml")" -eq 0
+    ' sh "$REPO_ROOT/.github/workflows/ci.yml" "$T"
     assert_success
 }
 @test "bad" {
     run sh -c '
-sed "s/^[[:space:]]*uses: /&\"/; s/\$/x/" "$1" > "$BATS_TEST_TMPDIR/ci.yml" &&
-        test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*(pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[^[:space:]\"#]+|\"pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[^\"]+\")[[:space:]]*(#.*)?$" "$BATS_TEST_TMPDIR/ci.yml")" -eq 0
-    ' sh "$REPO_ROOT/.github/workflows/ci.yml"
+sed "s/^[[:space:]]*uses: /&\"/; s/\$/x/" "$1" > "$2/ci.yml" &&
+        test "$(grep -Ec "^[[:space:]]*uses:[[:space:]]*(pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[^[:space:]\"#]+|\"pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@[^\"]+\")[[:space:]]*(#.*)?$" "$2/ci.yml")" -eq 0
+    ' sh "$REPO_ROOT/.github/workflows/ci.yml" "$T"
     assert_success
 }
 @test "none" {
-run lefthook-tcl-syntax
+    run lefthook-tcl-syntax
     assert_success
 }
 @test "missing" {
-run lefthook-tcl-syntax /nonexistent/file.tcl
+    run lefthook-tcl-syntax /nonexistent/file.tcl
     assert_success
 }
 @test "skip" {
-    echo 'hello' > "$TMP/readme.md"
-run lefthook-tcl-syntax "$TMP/readme.md"
+    echo 'hello' > "$T/readme.md"
+    run lefthook-tcl-syntax "$T/readme.md"
     assert_success
 }
 @test "valid" {
-    cat > "$TMP/good.tcl" <<'TCL'
+    cat > "$T/good.tcl" <<'TCL'
 proc hello {} { puts "hello" }
 TCL
-    run lefthook-tcl-syntax "$TMP/good.tcl"
+    run lefthook-tcl-syntax "$T/good.tcl"
     assert_success
 }
 @test "brace" {
-    cat > "$TMP/bad.tcl" <<'TCL'
+    cat > "$T/bad.tcl" <<'TCL'
 proc hello {} {
 puts "hello"
 TCL
-    run lefthook-tcl-syntax "$TMP/bad.tcl"
+    run lefthook-tcl-syntax "$T/bad.tcl"
     assert_failure
 }
 @test "bracket" {
-    cat > "$TMP/bad.tcl" <<'TCL'
+    cat > "$T/bad.tcl" <<'TCL'
 set x [expr 1 + 2
 TCL
-    run lefthook-tcl-syntax "$TMP/bad.tcl"
+    run lefthook-tcl-syntax "$T/bad.tcl"
     assert_failure
 }
 @test "quote" {
-    cat > "$TMP/bad.tcl" <<'TCL'
+    cat > "$T/bad.tcl" <<'TCL'
 set x "hello
 TCL
-    run lefthook-tcl-syntax "$TMP/bad.tcl"
+    run lefthook-tcl-syntax "$T/bad.tcl"
     assert_failure
 }
 @test "exp" {
-    cat > "$TMP/good.exp" <<'TCL'
+    cat > "$T/good.exp" <<'TCL'
 expect "hello"
 TCL
-    run lefthook-tcl-syntax "$TMP/good.exp"
+    run lefthook-tcl-syntax "$T/good.exp"
     assert_success
 }
 @test "hash literal" {
-    cat > "$TMP/good.tcl" <<'TCL'
+    cat > "$T/good.tcl" <<'TCL'
 set mylist {
 item1
 # this is not a comment
 item2
 }
 TCL
-    run lefthook-tcl-syntax "$TMP/good.tcl"
+    run lefthook-tcl-syntax "$T/good.tcl"
     assert_success
 }
 @test "comment" {
-    cat > "$TMP/good.tcl" <<'TCL'
+    cat > "$T/good.tcl" <<'TCL'
 proc hello {} {
 # this is a real comment
 puts "hello"
 }
 TCL
-    run lefthook-tcl-syntax "$TMP/good.tcl"
+    run lefthook-tcl-syntax "$T/good.tcl"
     assert_success
 }
 @test "nested literal" {
-    cat > "$TMP/good.tcl" <<'TCL'
+    cat > "$T/good.tcl" <<'TCL'
 set config {key {val}
 # literal not a comment
 key2 val2
 }
 TCL
-    run lefthook-tcl-syntax "$TMP/good.tcl"
+    run lefthook-tcl-syntax "$T/good.tcl"
     assert_success
 }
 @test "multi" {
-    cat > "$TMP/good.tcl" <<'TCL'
+    cat > "$T/good.tcl" <<'TCL'
 puts "ok"
 TCL
-    cat > "$TMP/bad.tcl" <<'TCL'
+    cat > "$T/bad.tcl" <<'TCL'
 proc hello {} {
 TCL
-    run lefthook-tcl-syntax "$TMP/good.tcl" "$TMP/bad.tcl"
+    run lefthook-tcl-syntax "$T/good.tcl" "$T/bad.tcl"
     assert_failure
 }
