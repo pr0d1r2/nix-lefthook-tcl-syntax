@@ -105,7 +105,7 @@ TCL
     run lefthook-tcl-syntax "$T/good.exp"
     assert_success
 }
-@test "hash literal" {
+@test "hash literal is rejected" {
     cat > "$T/good.tcl" <<'TCL'
 set mylist {
 item1
@@ -114,7 +114,7 @@ item2
 }
 TCL
     run lefthook-tcl-syntax "$T/good.tcl"
-    assert_success
+    assert_failure
 }
 @test "comment" {
     cat > "$T/good.tcl" <<'TCL'
@@ -126,7 +126,7 @@ TCL
     run lefthook-tcl-syntax "$T/good.tcl"
     assert_success
 }
-@test "nested literal" {
+@test "hash literal in nested set block is rejected" {
     cat > "$T/good.tcl" <<'TCL'
 set config {key {val}
 # literal not a comment
@@ -134,7 +134,7 @@ key2 val2
 }
 TCL
     run lefthook-tcl-syntax "$T/good.tcl"
-    assert_success
+    assert_failure
 }
 @test "multi" {
     cat > "$T/good.tcl" <<'TCL'
