@@ -23,12 +23,16 @@ setup() {
     assert_output "1"
     # Avoid shell-specific substring/character-class expansion here; the check
     # must behave the same under every /bin/sh used by the CI matrix.
-    run sh -c '
-        sed -n "s/[[:space:]][[:space:]]*#.*\$//;s/^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@//p" "$1" > "$2" &&
-        test "$(wc -l < "$2")" -eq 1 &&
-        test "$(wc -c < "$2")" -eq 41 &&
-        grep -Eq "^[0-9a-f]+$" "$2"
-    ' sh "$REPO_ROOT/.github/workflows/ci.yml" "$T/pin"
+    run awk '
+        /^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@/ {
+            sub(/^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@/, "")
+            sub(/[[:space:]]+#.*/, "")
+            gsub(/[[:space:]]+$/, "")
+            if ($0 !~ /^[0-9a-f]{40}$/) exit 1
+            matches++
+        }
+        END { exit matches == 1 ? 0 : 1 }
+    ' "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
 }
 @test "extra" {
