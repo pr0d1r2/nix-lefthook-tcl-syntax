@@ -28,7 +28,7 @@ setup() {
             sub(/^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@/, "")
             sub(/[[:space:]]+#.*/, "")
             gsub(/[[:space:]]+$/, "")
-            if ($0 !~ /^[0-9a-f]{40}$/) exit 1
+            if (length($0) != 40 || $0 !~ /^[0-9a-f]+$/) exit 1
             matches++
         }
         END { exit matches == 1 ? 0 : 1 }
