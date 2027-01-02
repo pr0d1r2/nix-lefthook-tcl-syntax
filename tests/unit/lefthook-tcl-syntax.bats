@@ -21,9 +21,16 @@ setup() {
     run grep -Ec '^[[:space:]]*uses:[[:space:]]*"?pr0d1r2/set-and-setting/\.github/workflows/guardrails\.yml@' "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
     assert_output "1"
-    run grep -Ec '^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\.github/workflows/guardrails\.yml@[0-9a-f]{40}([[:space:]]+#.*)?$' "$REPO_ROOT/.github/workflows/ci.yml"
+    run sh -c '
+line=$(grep -E "^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@" "$1") || exit 1
+sha=${line##*@}
+sha=${sha%%[[:space:]]*}
+test "${#sha}" -eq 40 || exit 1
+case "$sha" in
+    *[!0-9a-f]*) exit 1 ;;
+esac
+' sh "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
-    assert_output "1"
 }
 @test "extra" {
     run sh -c '
