@@ -109,7 +109,7 @@ TCL
     cat > "$T/bad.tcl" <<'TCL'
 set mylist {
 item1
- # this is not a comment
+  # this is not a comment
 item2
 }
 TCL
@@ -129,7 +129,7 @@ TCL
 @test "hash literal in nested set block is rejected" {
     cat > "$T/bad.tcl" <<'TCL'
 set config {key {val}
- # literal not a comment
+  # literal not a comment
 key2 val2
 }
 TCL
