@@ -21,18 +21,15 @@ setup() {
     run grep -Ec '^[[:space:]]*uses:[[:space:]]*"?pr0d1r2/set-and-setting/\.github/workflows/guardrails\.yml@' "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
     assert_output "1"
-    # Avoid shell-specific substring/character-class expansion here; the check
-    # must behave the same under every /bin/sh used by the CI matrix.
-    run awk '
-        /^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@/ {
-            sub(/^[[:space:]]*uses:[[:space:]]*pr0d1r2\/set-and-setting\/\.github\/workflows\/guardrails\.yml@/, "")
-            sub(/[[:space:]]+#.*/, "")
-            gsub(/[[:space:]]+$/, "")
-            if (length($0) != 40 || $0 !~ /^[0-9a-f]+$/) exit 1
-            matches++
-        }
-        END { exit matches == 1 ? 0 : 1 }
-    ' "$REPO_ROOT/.github/workflows/ci.yml"
+    run sh -c '
+line=$(grep -E "^[[:space:]]*uses:[[:space:]]*pr0d1r2/set-and-setting/\\.github/workflows/guardrails\\.yml@" "$1") || exit 1
+sha=${line##*@}
+sha=${sha%%[[:space:]]*}
+test "${#sha}" -eq 40 || exit 1
+case "$sha" in
+    *[!0-9a-f]*) exit 1 ;;
+esac
+' sh "$REPO_ROOT/.github/workflows/ci.yml"
     assert_success
 }
 @test "extra" {
